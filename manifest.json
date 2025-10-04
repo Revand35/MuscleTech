@@ -1,14 +1,14 @@
 {
-  "name": "Moral Intelligence",
-  "short_name": "MI App",
-  "description": "Aplikasi pembelajaran moral intelligence untuk pengembangan karakter dan etika",
+  "name": "MYOSIQ - Fitness Tracker",
+  "short_name": "MYOSIQ",
+  "description": "Your AI-Powered Fitness Companion - Track workouts, get personalized training, achieve your goals",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#667eea",
-  "theme_color": "#667eea",
+  "background_color": "#f97316",
+  "theme_color": "#f97316",
   "orientation": "portrait",
   "scope": "/",
-  "categories": ["education", "lifestyle"],
+  "categories": ["health", "fitness", "lifestyle"],
   "lang": "id",
   "icons": [
     {
@@ -62,24 +62,24 @@
   ],
   "shortcuts": [
     {
-      "name": "Login",
-      "short_name": "Login",
-      "description": "Masuk ke akun Anda",
-      "url": "/pages/auth/login.html",
+      "name": "Start Workout",
+      "short_name": "Workout",
+      "description": "Begin your training session",
+      "url": "/pages/features/workout.html",
       "icons": [{ "src": "/assets/icons/icon-96x96.svg", "sizes": "96x96" }]
     },
     {
-      "name": "Materi",
-      "short_name": "Materi",
-      "description": "Lihat materi pembelajaran",
-      "url": "/pages/features/materi.html",
+      "name": "AI Trainer",
+      "short_name": "AI Coach",
+      "description": "Chat with your personal trainer",
+      "url": "/pages/features/ai-trainer.html",
       "icons": [{ "src": "/assets/icons/icon-96x96.svg", "sizes": "96x96" }]
     },
     {
-      "name": "Forum",
-      "short_name": "Forum",
-      "description": "Diskusi di forum",
-      "url": "/pages/features/forum.html",
+      "name": "Progress",
+      "short_name": "History",
+      "description": "View your fitness progress",
+      "url": "/pages/features/history.html",
       "icons": [{ "src": "/assets/icons/icon-96x96.svg", "sizes": "96x96" }]
     }
   ]

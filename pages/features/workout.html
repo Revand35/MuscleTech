@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Tracker - MYOSIQ</title>
+    
+    <meta name="theme-color" content="#00BFA5">
+    <meta name="description" content="Track your workout progress with MYOSIQ">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hover-scale:hover { transform: scale(1.02); }
+        .nav-button.active { color: #00BFA5; }
+        .exercise-card { transition: all 0.3s ease; }
+        .exercise-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    </style>
+    <script type="module" src="../../assets/js/auth/auth-guard.js"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-teal-50 via-cyan-50 to-blue-50">
+
+    <div id="app-container" class="pb-24">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-teal-500 to-teal-600 text-white p-6 rounded-b-3xl shadow-xl" style="background: linear-gradient(to right, #00BFA5, #00ACC1);">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center space-x-3">
+                    <a href="../../index.html" class="p-2 hover:bg-white/20 rounded-full transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="text-xl font-bold">💪 Workout Tracker</h1>
+                        <p class="text-teal-100 text-xs">Track your sets, reps, and progress</p>
+                    </div>
+                </div>
+                <button id="start-workout-btn" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-full text-sm font-medium transition-colors">
+                    Start Workout
+                </button>
+            </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+            
+            <!-- Current Workout Session -->
+            <div id="current-session" class="bg-white rounded-2xl p-5 shadow-md hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">🏃‍♂️ Current Session</h3>
+                    <div class="flex items-center space-x-2">
+                        <span id="workout-timer" class="text-sm font-mono bg-teal-100 text-teal-800 px-3 py-1 rounded-full">00:00:00</span>
+                        <button id="end-workout-btn" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-full text-sm transition-colors">
+                            End
+                        </button>
+                    </div>
+                </div>
+                <div id="current-exercises" class="space-y-3">
+                    <!-- Current exercises will be added here -->
+                </div>
+                <button id="add-exercise-btn" class="w-full mt-4 bg-teal-500 hover:bg-teal-600 text-white py-3 rounded-xl font-medium transition-colors">
+                    + Add Exercise
+                </button>
+            </div>
+
+            <!-- Quick Start Templates -->
+            <div class="bg-white rounded-2xl p-5 shadow-md">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">🚀 Quick Start</h3>
+                <div class="grid grid-cols-1 gap-3">
+                    <button class="workout-template bg-gradient-to-r from-teal-400 to-teal-500 text-white p-4 rounded-xl text-left hover-scale" data-template="push">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-semibold">Push Day</h4>
+                                <p class="text-teal-100 text-sm">Chest, Shoulders, Triceps</p>
+                            </div>
+                            <div class="text-2xl">💪</div>
+                        </div>
+                    </button>
+                    <button class="workout-template bg-gradient-to-r from-blue-400 to-cyan-500 text-white p-4 rounded-xl text-left hover-scale" data-template="pull">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-semibold">Pull Day</h4>
+                                <p class="text-blue-100 text-sm">Back, Biceps</p>
+                            </div>
+                            <div class="text-2xl">🏋️‍♂️</div>
+                        </div>
+                    </button>
+                    <button class="workout-template bg-gradient-to-r from-green-400 to-emerald-500 text-white p-4 rounded-xl text-left hover-scale" data-template="legs">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-semibold">Leg Day</h4>
+                                <p class="text-green-100 text-sm">Quads, Hamstrings, Glutes</p>
+                            </div>
+                            <div class="text-2xl">🦵</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Workouts -->
+            <div class="bg-white rounded-2xl p-5 shadow-md">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">📊 Recent Workouts</h3>
+                    <a href="history.html" class="text-teal-600 text-sm font-medium">View All</a>
+                </div>
+                <div id="recent-workouts" class="space-y-3">
+                    <!-- Recent workouts will be loaded here -->
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center">
+                                <span class="text-teal-600 font-bold text-sm">💪</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm">Push Day</h4>
+                                <p class="text-xs text-gray-600">5 exercises • 45 min</p>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-400">Yesterday</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <span class="text-blue-600 font-bold text-sm">🏋️‍♂️</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm">Pull Day</h4>
+                                <p class="text-xs text-gray-600">4 exercises • 40 min</p>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-400">2 days ago</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Exercise Selection Modal -->
+    <div id="exercise-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl p-6 w-full max-w-md max-h-[80vh] overflow-y-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Select Exercise</h3>
+                    <button id="close-modal" class="p-2 hover:bg-gray-100 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="space-y-2" id="exercise-list">
+                    <!-- Exercise list will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm border-t border-gray-200 p-3 z-40">
+        <div class="flex justify-around items-center max-w-lg mx-auto">
+            <a href="../../index.html" data-page="home" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                </svg>
+                Dashboard
+            </a>
+            <a href="workout.html" data-page="workout" class="nav-button active flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M17.5 4.5c-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-1.45-1.1-3.55-1.5-5.5-1.5z" />
+                </svg>
+                Workout
+            </a>
+            <a href="history.html" data-page="history" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M9 19c-5 0-8-3-8-8s3-8 8-8 8 3 8 8-3 8-8 8z" />
+                    <path d="M9 9l3 3" />
+                </svg>
+                History
+            </a>
+            <a href="ai-trainer.html" data-page="chat" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                AI Coach
+            </a>
+            <a href="profil.html" data-page="profile" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+                Profil
+            </a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from '../../config/firebase-init.js';
+        import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        import { collection, addDoc, query, where, orderBy, limit, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        // Exercise database
+        const exercises = {
+            push: [
+                { name: 'Bench Press', muscle: 'Chest', equipment: 'Barbell' },
+                { name: 'Incline Dumbbell Press', muscle: 'Chest', equipment: 'Dumbbell' },
+                { name: 'Shoulder Press', muscle: 'Shoulders', equipment: 'Dumbbell' },
+                { name: 'Lateral Raises', muscle: 'Shoulders', equipment: 'Dumbbell' },
+                { name: 'Tricep Dips', muscle: 'Triceps', equipment: 'Bodyweight' },
+                { name: 'Push-ups', muscle: 'Chest', equipment: 'Bodyweight' }
+            ],
+            pull: [
+                { name: 'Pull-ups', muscle: 'Back', equipment: 'Bodyweight' },
+                { name: 'Lat Pulldown', muscle: 'Back', equipment: 'Machine' },
+                { name: 'Barbell Rows', muscle: 'Back', equipment: 'Barbell' },
+                { name: 'Bicep Curls', muscle: 'Biceps', equipment: 'Dumbbell' },
+                { name: 'Hammer Curls', muscle: 'Biceps', equipment: 'Dumbbell' },
+                { name: 'Face Pulls', muscle: 'Rear Delts', equipment: 'Cable' }
+            ],
+            legs: [
+                { name: 'Squats', muscle: 'Quads', equipment: 'Barbell' },
+                { name: 'Deadlifts', muscle: 'Hamstrings', equipment: 'Barbell' },
+                { name: 'Leg Press', muscle: 'Quads', equipment: 'Machine' },
+                { name: 'Lunges', muscle: 'Glutes', equipment: 'Dumbbell' },
+                { name: 'Calf Raises', muscle: 'Calves', equipment: 'Bodyweight' },
+                { name: 'Leg Curls', muscle: 'Hamstrings', equipment: 'Machine' }
+            ]
+        };
+
+        let currentWorkout = null;
+        let workoutTimer = null;
+        let startTime = null;
+
+        // DOM elements
+        const startWorkoutBtn = document.getElementById('start-workout-btn');
+        const endWorkoutBtn = document.getElementById('end-workout-btn');
+        const currentSession = document.getElementById('current-session');
+        const workoutTimerEl = document.getElementById('workout-timer');
+        const addExerciseBtn = document.getElementById('add-exercise-btn');
+        const exerciseModal = document.getElementById('exercise-modal');
+        const closeModal = document.getElementById('close-modal');
+        const exerciseList = document.getElementById('exercise-list');
+        const currentExercises = document.getElementById('current-exercises');
+
+        // Initialize
+        document.addEventListener('user-state-changed', (event) => {
+            const { user } = event.detail;
+            if (user) {
+                loadRecentWorkouts(user.uid);
+            }
+        });
+
+        // Event listeners
+        startWorkoutBtn.addEventListener('click', startWorkout);
+        endWorkoutBtn.addEventListener('click', endWorkout);
+        addExerciseBtn.addEventListener('click', showExerciseModal);
+        closeModal.addEventListener('click', hideExerciseModal);
+
+        // Workout template listeners
+        document.querySelectorAll('.workout-template').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const template = e.currentTarget.dataset.template;
+                startWorkoutWithTemplate(template);
+            });
+        });
+
+        function startWorkout() {
+            currentWorkout = {
+                exercises: [],
+                startTime: new Date(),
+                type: 'custom'
+            };
+            
+            startTime = Date.now();
+            currentSession.classList.remove('hidden');
+            startWorkoutBtn.textContent = 'Workout Active';
+            startWorkoutBtn.disabled = true;
+            
+            startTimer();
+        }
+
+        function startWorkoutWithTemplate(template) {
+            currentWorkout = {
+                exercises: exercises[template].map(ex => ({
+                    ...ex,
+                    sets: []
+                })),
+                startTime: new Date(),
+                type: template
+            };
+            
+            startTime = Date.now();
+            currentSession.classList.remove('hidden');
+            startWorkoutBtn.textContent = 'Workout Active';
+            startWorkoutBtn.disabled = true;
+            
+            renderCurrentExercises();
+            startTimer();
+        }
+
+        function startTimer() {
+            workoutTimer = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const hours = Math.floor(elapsed / 3600000);
+                const minutes = Math.floor((elapsed % 3600000) / 60000);
+                const seconds = Math.floor((elapsed % 60000) / 1000);
+                
+                workoutTimerEl.textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function endWorkout() {
+            if (currentWorkout && auth.currentUser) {
+                saveWorkout();
+            }
+            
+            clearInterval(workoutTimer);
+            currentWorkout = null;
+            startTime = null;
+            
+            currentSession.classList.add('hidden');
+            startWorkoutBtn.textContent = 'Start Workout';
+            startWorkoutBtn.disabled = false;
+            workoutTimerEl.textContent = '00:00:00';
+            currentExercises.innerHTML = '';
+        }
+
+        async function saveWorkout() {
+            try {
+                const workoutData = {
+                    userId: auth.currentUser.uid,
+                    type: currentWorkout.type,
+                    exercises: currentWorkout.exercises,
+                    startTime: currentWorkout.startTime,
+                    endTime: new Date(),
+                    duration: Date.now() - startTime,
+                    createdAt: serverTimestamp()
+                };
+
+                await addDoc(collection(db, 'workouts'), workoutData);
+                console.log('Workout saved successfully');
+                
+                // Show success notification
+                showNotification('Workout saved successfully!', 'success');
+                
+                // Reload recent workouts
+                loadRecentWorkouts(auth.currentUser.uid);
+            } catch (error) {
+                console.error('Error saving workout:', error);
+                showNotification('Error saving workout', 'error');
+            }
+        }
+
+        function showExerciseModal() {
+            populateExerciseList();
+            exerciseModal.classList.remove('hidden');
+        }
+
+        function hideExerciseModal() {
+            exerciseModal.classList.add('hidden');
+        }
+
+        function populateExerciseList() {
+            const allExercises = [...exercises.push, ...exercises.pull, ...exercises.legs];
+            
+            exerciseList.innerHTML = allExercises.map(exercise => `
+                <button class="exercise-option w-full text-left p-3 hover:bg-gray-50 rounded-lg transition-colors" 
+                        data-exercise='${JSON.stringify(exercise)}'>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-medium">${exercise.name}</h4>
+                            <p class="text-sm text-gray-600">${exercise.muscle} • ${exercise.equipment}</p>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                    </div>
+                </button>
+            `).join('');
+
+            // Add event listeners to exercise options
+            document.querySelectorAll('.exercise-option').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const exercise = JSON.parse(e.currentTarget.dataset.exercise);
+                    addExerciseToWorkout(exercise);
+                    hideExerciseModal();
+                });
+            });
+        }
+
+        function addExerciseToWorkout(exercise) {
+            if (!currentWorkout) return;
+            
+            currentWorkout.exercises.push({
+                ...exercise,
+                sets: []
+            });
+            
+            renderCurrentExercises();
+        }
+
+        function renderCurrentExercises() {
+            if (!currentWorkout) return;
+            
+            currentExercises.innerHTML = currentWorkout.exercises.map((exercise, index) => `
+                <div class="exercise-card bg-gray-50 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-semibold">${exercise.name}</h4>
+                        <button class="text-red-500 hover:text-red-700" onclick="removeExercise(${index})">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="space-y-2" id="sets-${index}">
+                        ${exercise.sets.map((set, setIndex) => `
+                            <div class="flex items-center space-x-2 text-sm">
+                                <span class="w-8 text-center font-medium">${setIndex + 1}</span>
+                                <input type="number" placeholder="Weight" class="flex-1 p-2 border rounded" value="${set.weight || ''}" 
+                                       onchange="updateSet(${index}, ${setIndex}, 'weight', this.value)">
+                                <input type="number" placeholder="Reps" class="flex-1 p-2 border rounded" value="${set.reps || ''}"
+                                       onchange="updateSet(${index}, ${setIndex}, 'reps', this.value)">
+                                <button class="text-red-500" onclick="removeSet(${index}, ${setIndex})">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="mt-3 w-full bg-teal-500 hover:bg-teal-600 text-white py-2 rounded-lg text-sm transition-colors"
+                            onclick="addSet(${index})">
+                        + Add Set
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Global functions for inline event handlers
+        window.removeExercise = (index) => {
+            currentWorkout.exercises.splice(index, 1);
+            renderCurrentExercises();
+        };
+
+        window.addSet = (exerciseIndex) => {
+            currentWorkout.exercises[exerciseIndex].sets.push({ weight: '', reps: '' });
+            renderCurrentExercises();
+        };
+
+        window.removeSet = (exerciseIndex, setIndex) => {
+            currentWorkout.exercises[exerciseIndex].sets.splice(setIndex, 1);
+            renderCurrentExercises();
+        };
+
+        window.updateSet = (exerciseIndex, setIndex, field, value) => {
+            currentWorkout.exercises[exerciseIndex].sets[setIndex][field] = value;
+        };
+
+        async function loadRecentWorkouts(userId) {
+            try {
+                const q = query(
+                    collection(db, 'workouts'),
+                    where('userId', '==', userId),
+                    orderBy('createdAt', 'desc'),
+                    limit(5)
+                );
+                
+                const querySnapshot = await getDocs(q);
+                const recentWorkoutsEl = document.getElementById('recent-workouts');
+                
+                if (querySnapshot.empty) {
+                    recentWorkoutsEl.innerHTML = '<p class="text-gray-500 text-center py-4">No workouts yet. Start your first workout!</p>';
+                    return;
+                }
+                
+                const workoutsHTML = querySnapshot.docs.map(doc => {
+                    const workout = doc.data();
+                    const date = workout.createdAt?.toDate() || new Date();
+                    const duration = Math.round(workout.duration / 60000); // Convert to minutes
+                    
+                    return `
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center">
+                                    <span class="text-teal-600 font-bold text-sm">${getWorkoutEmoji(workout.type)}</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-sm">${getWorkoutTitle(workout.type)}</h4>
+                                    <p class="text-xs text-gray-600">${workout.exercises.length} exercises • ${duration} min</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-400">${formatDate(date)}</span>
+                        </div>
+                    `;
+                }).join('');
+                
+                recentWorkoutsEl.innerHTML = workoutsHTML;
+            } catch (error) {
+                console.error('Error loading recent workouts:', error);
+            }
+        }
+
+        function getWorkoutEmoji(type) {
+            const emojis = { push: '💪', pull: '🏋️‍♂️', legs: '🦵', custom: '🏃‍♂️' };
+            return emojis[type] || '🏃‍♂️';
+        }
+
+        function getWorkoutTitle(type) {
+            const titles = { push: 'Push Day', pull: 'Pull Day', legs: 'Leg Day', custom: 'Custom Workout' };
+            return titles[type] || 'Custom Workout';
+        }
+
+        function formatDate(date) {
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 1) return 'Today';
+            if (diffDays === 2) return 'Yesterday';
+            if (diffDays <= 7) return `${diffDays - 1} days ago`;
+            return date.toLocaleDateString();
+        }
+
+        function showNotification(message, type = 'info') {
+            // Simple notification function
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg ${
+                type === 'success' ? 'bg-green-500 text-white' : 
+                type === 'error' ? 'bg-red-500 text-white' : 
+                'bg-blue-500 text-white'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 {
-  "name": "moral-intelligence",
+  "name": "myosiq-fitness-tracker",
   "version": "1.0.0",
   "type": "module",
-  "description": "Platform panduan bijak untuk pendidik dengan AI Gemini",
+  "description": "MYOSIQ - Your AI-Powered Fitness Companion. Modern web app for tracking workouts, progress analytics, and AI personal training.",
   "main": "index.html",
   "scripts": {
     "start": "live-server",
@@ -11,14 +11,17 @@
     "test": "echo 'No tests specified'"
   },
   "keywords": [
-    "education",
-    "ai",
-    "gemini",
-    "moral-intelligence",
-    "teacher-tools",
-    "counseling"
+    "fitness",
+    "workout-tracker",
+    "ai-trainer",
+    "health",
+    "exercise",
+    "progressive-web-app",
+    "firebase",
+    "gemini-ai",
+    "fitness-analytics"
   ],
-  "author": "Moral Intelligence Team",
+  "author": "MYOSIQ Team",
   "license": "MIT",
   "devDependencies": {
     "autoprefixer": "^10.4.21",
@@ -32,12 +35,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/moral-intelligence.git"
+    "url": "https://github.com/your-username/myosiq-fitness-tracker.git"
   },
   "bugs": {
-    "url": "https://github.com/your-username/moral-intelligence/issues"
+    "url": "https://github.com/your-username/myosiq-fitness-tracker/issues"
   },
-  "homepage": "https://moral-intelligence.web.app",
+  "homepage": "https://myosiq.firebaseapp.com",
   "dependencies": {
     "docx": "^8.5.0",
     "dotenv": "^17.2.2"

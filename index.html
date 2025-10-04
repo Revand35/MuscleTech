@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beranda - Moral Intelligence</title>
+    <title>Dashboard - MuscleTech Fitness Tracker</title>
 
-    <meta name="theme-color" content="#667eea">
-    <meta name="description" content="Aplikasi pembelajaran moral intelligence">
+    <meta name="theme-color" content="#00BFA5">
+    <meta name="description" content="Aplikasi pemantauan olahraga dan fitness dengan AI personal trainer">
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'self';
         script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://generativelanguage.googleapis.com https://apis.google.com https://esm.run;
@@ -25,7 +25,7 @@
     <style>
         body { font-family: 'Inter', sans-serif; }
         .hover-scale:hover { transform: scale(1.03); }
-        .nav-button.active { color: #4f46e5; }
+        .nav-button.active { color: #00BFA5; }
         .stat-pulse {
             animation: pulse 2s infinite;
         }
@@ -36,41 +36,40 @@
     </style>
     <script type="module" src="assets/js/auth/auth-guard.js"></script>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-100">
+<body class="min-h-screen bg-gradient-to-br from-teal-50 via-cyan-50 to-blue-50">
 
     <div id="app-container" class="pb-24">
 
-        <!-- Header with Stats -->
-        <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 text-white p-6 rounded-b-3xl shadow-xl">
+        <!-- Header with Fitness Stats -->
+        <div class="bg-gradient-to-r from-teal-500 to-teal-600 text-white p-6 rounded-b-3xl shadow-xl" style="background: linear-gradient(to right, #00BFA5, #00ACC1);">
             <div class="flex items-center justify-between mb-6">
                 <div>
-                    <h1 class="text-xl font-bold">Moral Intelligence</h1>
-                    <p class="text-indigo-100 text-xs mt-1">Panduan bijak menghadapi remaja</p>
+                    <h1 class="text-xl font-bold">💪 MuscleTech</h1>
+                    <p class="text-teal-100 text-xs mt-1">Your AI Fitness Companion</p>
                 </div>
                 <div class="relative">
                     <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path d="M14 9V5a3 3 0 0 0-6 0v4" />
-                            <rect x="2" y="9" width="20" height="12" rx="2" ry="2" />
+                            <path d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                     </div>
-                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-indigo-700"></div>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-red-700"></div>
                 </div>
             </div>
 
-            <!-- Stats Inside Header -->
+            <!-- Fitness Stats Inside Header -->
             <div class="grid grid-cols-3 gap-4 text-center">
                 <div>
-                    <p class="text-3xl font-bold stat-pulse" data-stat="active-days">0</p>
-                    <p class="text-white/80 text-xs mt-1">Hari Aktif</p>
+                    <p class="text-3xl font-bold stat-pulse" data-stat="workout-days">0</p>
+                    <p class="text-white/80 text-xs mt-1">Hari Latihan</p>
                 </div>
                 <div>
-                    <p class="text-3xl font-bold stat-pulse" data-stat="post-forum">0</p>
-                    <p class="text-white/80 text-xs mt-1">Post Forum</p>
+                    <p class="text-3xl font-bold stat-pulse" data-stat="total-weight">0</p>
+                    <p class="text-white/80 text-xs mt-1">Total Beban (kg)</p>
                 </div>
                 <div>
-                    <p class="text-3xl font-bold stat-pulse" data-stat="quiz-completed">0</p>
-                    <p class="text-white/80 text-xs mt-1">Quiz Selesai</p>
+                    <p class="text-3xl font-bold stat-pulse" data-stat="calories-burned">0</p>
+                    <p class="text-white/80 text-xs mt-1">Kalori Terbakar</p>
                 </div>
             </div>
         </div>
@@ -79,16 +78,16 @@
 
             <!-- Profile Section -->
             <div class="bg-white rounded-2xl p-5 shadow-md flex items-center space-x-4">
-                <div id="user-avatar" class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center text-2xl text-indigo-600 font-bold">👤</div>
+                <div id="user-avatar" class="w-14 h-14 bg-teal-100 rounded-full flex items-center justify-center text-2xl text-teal-600 font-bold">💪</div>
                 <div class="flex-1">
                     <h3 id="user-name" class="text-base font-semibold text-gray-800">Loading...</h3>
-                    <p id="user-profession" class="text-gray-500 text-xs mb-1">Loading...</p>
+                    <p id="user-fitness-level" class="text-gray-500 text-xs mb-1">Fitness Level: Loading...</p>
                     <div class="flex flex-wrap text-xs text-gray-600 gap-3">
-                        <span><strong>Email:</strong> <span id="user-email">Loading...</span></span>
-                        <span><strong>Role:</strong> <span id="user-role">Loading...</span></span>
+                        <span><strong>Target:</strong> <span id="user-target">Loading...</span></span>
+                        <span><strong>Streak:</strong> <span id="user-streak">0 hari</span></span>
                     </div>
                 </div>
-                <a href="pages/features/profil.html" class="bg-indigo-50 hover:bg-indigo-100 p-2 rounded-full transition-colors text-indigo-600">
+                <a href="pages/features/profil.html" class="bg-teal-50 hover:bg-teal-100 p-2 rounded-full transition-colors text-teal-600">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path d="M12 20h9" />
                         <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
@@ -96,53 +95,59 @@
                 </a>
             </div>
 
-            <!-- Shortcuts -->
+            <!-- Quick Actions -->
             <div class="grid grid-cols-2 gap-4">
-                <a href="pages/features/chat.html" class="bg-gradient-to-br from-blue-500 to-cyan-500 text-white rounded-2xl p-5 shadow-md text-center hover-scale">
+                <a href="pages/features/workout.html" class="bg-gradient-to-br from-teal-500 to-teal-600 text-white rounded-2xl p-5 shadow-md text-center hover-scale">
+                    <div class="bg-white/20 rounded-full p-3 mx-auto mb-2 w-fit">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path d="M17.5 4.5c-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-1.45-1.1-3.55-1.5-5.5-1.5z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-sm">Mulai Latihan</h3>
+                    <p class="text-teal-100 text-xs">Track workout</p>
+                </a>
+                <a href="pages/features/ai-trainer.html" class="bg-gradient-to-br from-teal-500 to-cyan-500 text-white rounded-2xl p-5 shadow-md text-center hover-scale">
                     <div class="bg-white/20 rounded-full p-3 mx-auto mb-2 w-fit">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
                     </div>
-                    <h3 class="font-semibold text-sm">Chat AI</h3>
-                    <p class="text-blue-100 text-xs">Konsultasi cepat</p>
-                </a>
-                <a href="pages/features/forum.html" class="bg-gradient-to-br from-green-400 to-emerald-500 text-white rounded-2xl p-5 shadow-md text-center hover-scale">
-                    <div class="bg-white/20 rounded-full p-3 mx-auto mb-2 w-fit">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                            <circle cx="9" cy="7" r="4" />
-                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                        </svg>
-                    </div>
-                    <h3 class="font-semibold text-sm">Forum</h3>
-                    <p class="text-green-100 text-xs">Diskusi komunitas</p>
+                    <h3 class="font-semibold text-sm">AI Trainer</h3>
+                    <p class="text-cyan-100 text-xs">Personal coach</p>
                 </a>
             </div>
 
-            <!-- News Section -->
+            <!-- Recent Activity & Tips -->
             <div class="bg-white rounded-2xl p-5 shadow-md">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-base font-bold text-gray-800">📰 Berita & Update</h3>
-                    <button class="text-indigo-600 text-xs font-medium">Semua ></button>
+                    <h3 class="text-base font-bold text-gray-800">🏃‍♂️ Aktivitas & Tips</h3>
+                    <a href="pages/features/history.html" class="text-teal-600 text-xs font-medium">Lihat Semua ></a>
                 </div>
                 <div class="space-y-3">
                     <div class="flex items-start space-x-3 bg-gray-50 rounded-xl p-3">
-                        <div class="w-10 h-10 bg-gradient-to-r from-blue-400 to-cyan-500 rounded-full flex items-center justify-center text-white text-xs font-bold">ED</div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-teal-400 to-teal-500 rounded-full flex items-center justify-center text-white text-xs font-bold">💪</div>
                         <div>
-                            <h4 class="font-semibold text-sm text-gray-800">Edukasi Plus</h4>
-                            <p class="text-xs text-gray-600">Strategi baru menghadapi bullying di sekolah</p>
+                            <h4 class="font-semibold text-sm text-gray-800">Latihan Terakhir</h4>
+                            <p class="text-xs text-gray-600">Push Day - 3 set Bench Press, 4 set Shoulder Press</p>
+                            <span class="text-[10px] text-gray-400">Kemarin, 19:30</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-3 bg-gray-50 rounded-xl p-3">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-400 to-cyan-500 rounded-full flex items-center justify-center text-white text-xs font-bold">🤖</div>
+                        <div>
+                            <h4 class="font-semibold text-sm text-gray-800">AI Trainer Tips</h4>
+                            <p class="text-xs text-gray-600">Tingkatkan protein intake untuk recovery yang optimal</p>
                             <span class="text-[10px] text-gray-400">2 jam lalu</span>
                         </div>
                     </div>
 
                     <div class="flex items-start space-x-3 bg-gray-50 rounded-xl p-3">
-                        <div class="w-10 h-10 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full flex items-center justify-center text-white text-xs font-bold">PS</div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full flex items-center justify-center text-white text-xs font-bold">🎯</div>
                         <div>
-                            <h4 class="font-semibold text-sm text-gray-800">Psikologi Sekolah</h4>
-                            <p class="text-xs text-gray-600">Workshop mengelola emosi remaja</p>
-                            <span class="text-[10px] text-gray-400">5 jam lalu</span>
+                            <h4 class="font-semibold text-sm text-gray-800">Target Mingguan</h4>
+                            <p class="text-xs text-gray-600">4/5 sesi latihan completed - Keep going!</p>
+                            <span class="text-[10px] text-gray-400">Hari ini</span>
                         </div>
                     </div>
                 </div>
@@ -158,29 +163,26 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                 </svg>
-                Beranda
+                Dashboard
             </a>
-            <a href="pages/features/chat.html" data-page="chat" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+            <a href="pages/features/workout.html" data-page="workout" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M17.5 4.5c-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-1.45-1.1-3.55-1.5-5.5-1.5z" />
+                </svg>
+                Workout
+            </a>
+            <a href="pages/features/history.html" data-page="history" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M9 19c-5 0-8-3-8-8s3-8 8-8 8 3 8 8-3 8-8 8z" />
+                    <path d="M9 9l3 3" />
+                </svg>
+                History
+            </a>
+            <a href="pages/features/ai-trainer.html" data-page="chat" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
-                Quiz
-            </a>
-            <a href="pages/features/forum.html" data-page="forum" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-                Forum
-            </a>
-            <a href="pages/features/materi.html" data-page="materi" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                </svg>
-                Materi
+                AI Coach
             </a>
             <a href="pages/features/profil.html" data-page="profile" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -192,8 +194,8 @@
         </div>
     </div>
 
-    <!-- Import User Stats System (handles realtime updates) -->
-    <script type="module" src="assets/js/core/user-stats.js"></script>
+    <!-- Import Fitness Stats System (handles realtime updates) -->
+    <script type="module" src="assets/js/core/fitness-stats.js"></script>
 
     <!-- Service Worker Registration with Force Update -->
     <script>
@@ -266,102 +268,7 @@
         }
     </script>
     
-    <script type="module">
-        import { auth } from './config/firebase-init.js';
-        import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-        import { getDoc, doc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-        import { db } from './config/firebase-init.js';
-
-        function setActiveNav() {
-            const currentPage = window.location.pathname.split('/').pop();
-            let pageKey = 'home';
-            if (currentPage.includes('chat')) pageKey = 'chat';
-            else if (currentPage.includes('forum')) pageKey = 'forum';
-            else if (currentPage.includes('materi')) pageKey = 'materi';
-            else if (currentPage.includes('profil')) pageKey = 'profile';
-
-            document.querySelectorAll('.nav-button').forEach(button => {
-                if (button.dataset.page === pageKey) {
-                    button.classList.add('active');
-                } else {
-                    button.classList.remove('active');
-                }
-            });
-        }
-
-        async function updateUserProfile(user) {
-            try {
-                if (user) {
-                    let userData = {
-                        uid: user.uid,
-                        email: user.email,
-                        displayName: user.displayName || user.email?.split('@')[0] || 'User',
-                        photoURL: user.photoURL,
-                        role: 'user'
-                    };
-                    
-                    try {
-                        const userDoc = await getDoc(doc(db, "users", user.uid));
-                        if (userDoc.exists()) {
-                            const firestoreData = userDoc.data();
-                            userData = {
-                                ...userData,
-                                displayName: firestoreData.displayName || 
-                                        (firestoreData.firstName && firestoreData.lastName ? 
-                                            `${firestoreData.firstName} ${firestoreData.lastName}` : 
-                                            userData.displayName),
-                                role: firestoreData.role || 'user',
-                                profession: firestoreData.profession || 'Pendidik'
-                            };
-                        } else {
-                            userData.profession = 'Pendidik';
-                        }
-                    } catch (firestoreError) {
-                        console.log('Could not fetch Firestore data:', firestoreError);
-                        userData.profession = 'Pendidik';
-                    }
-                    
-                    document.getElementById('user-name').textContent = userData.displayName;
-                    document.getElementById('user-email').textContent = userData.email;
-                    document.getElementById('user-role').textContent = userData.role;
-                
-                    const profession = userData.profession
-                        ? userData.profession.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
-                        : 'Pendidik';
-                    document.getElementById('user-profession').textContent = profession;
-
-                    const avatar = document.getElementById('user-avatar');
-                    if (avatar) {
-                        if (userData.photoURL) {
-                            avatar.innerHTML = `<img src="${userData.photoURL}" alt="Profile" class="w-full h-full rounded-full object-cover">`;
-                        } else {
-                            const initials = userData.displayName ? 
-                                userData.displayName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) : 
-                                '👤';
-                            avatar.textContent = initials.length <= 2 ? initials : '👤';
-                        }
-                    }
-                    
-                } else {
-                    document.getElementById('user-name').textContent = 'Guest User';
-                    document.getElementById('user-profession').textContent = 'Visitor';
-                    document.getElementById('user-email').textContent = 'guest@example.com';
-                    document.getElementById('user-role').textContent = 'guest';
-                    document.getElementById('user-avatar').textContent = '👤';
-                }
-                
-            } catch (error) {
-                console.error('Error updating user profile:', error);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            setActiveNav();
-            
-            onAuthStateChanged(auth, async (user) => {
-                await updateUserProfile(user);
-            });
-        });
-    </script>
+    <!-- Load the profile initializer -->
+    <script type="module" src="assets/js/core/profile-initializer.js"></script>
 </body>
 </html>

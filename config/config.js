@@ -1,22 +1,20 @@
-// config.js - Versi sederhana tanpa rate limiting untuk debug - Updated: 2025-01-01 14:30
+// config.js - MYOSIQ Fitness Tracker Configuration - Updated: 2025-10-04
 export const firebaseConfig = {
-    apiKey: "AIzaSyBwbrFIX-ywTm5eAOTNIRlbAiBmnOhsRL0",
-    authDomain: "mi-app-8ff5c.firebaseapp.com",
-    projectId: "mi-app-8ff5c",
-    storageBucket: "mi-app-8ff5c.appspot.com", // ✅ FIX DI SINI
-    messagingSenderId: "320717032422",
-    appId: "1:320717032422:web:452ebbffb5055f83a02427",
-    measurementId: "G-Q1GV4BGLBR"
+    apiKey: "AIzaSyDlyAPrf5zwHsREBnlBjhRf11VfcJMaJIg",
+    authDomain: "muscletech-3262b.firebaseapp.com",
+    projectId: "muscletech-3262b",
+    storageBucket: "muscletech-3262b.firebasestorage.app",
+    messagingSenderId: "295983832149",
+    appId: "1:295983832149:web:f265d42751ea02763808dc"
 };  
 
-// API key yang sudah benar
-export const geminiApiKey = "AIzaSyAkIyXZk5Xk36eG4hrQ0aKlRlkg6B5gaw8";
+// Gemini API key for AI personal trainer
+export const geminiApiKey = "AIzaSyDWY29ZfkanVou5J9oQ277KiP08ES3Xnoo";
 
 // Konfigurasi aplikasi
 export const appConfig = {
     maxRetries: 3,
     retryDelay: 1000,
-    maxTokens: 2048,
     temperature: 0.7
 };
 

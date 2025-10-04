@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pengukuran - MuscleTech</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/recharts@2.8.0/umd/Recharts.js"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .nav-button.active { color: #00BFA5; }
+        .measurement-card {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .record-button {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .status-connected {
+            background: linear-gradient(135deg, #10B981, #059669);
+        }
+        .status-disconnected {
+            background: linear-gradient(135deg, #6B7280, #4B5563);
+        }
+    </style>
+    <script type="module" src="../../assets/js/auth/auth-guard.js"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-teal-50 via-cyan-50 to-blue-50">
+
+    <div id="app-container" class="pb-24">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-teal-500 to-teal-600 text-white p-6 rounded-b-3xl shadow-xl" style="background: linear-gradient(to right, #00BFA5, #00ACC1);">
+            <div class="flex items-center space-x-3 mb-4">
+                <a href="../../index.html" class="p-2 hover:bg-white/20 rounded-full transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M15 19l-7-7 7-7" />
+                    </svg>
+                </a>
+                <div>
+                    <h1 class="text-xl font-bold">📊 Detail Pengukuran</h1>
+                    <p class="text-teal-100 text-xs" id="measurement-datetime">
+                        <!-- Tanggal dan jam akan diisi oleh JavaScript -->
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+            
+            <!-- Kartu Koneksi Perangkat -->
+            <div class="measurement-card rounded-3xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-800">🔗 Status Perangkat</h2>
+                        <p class="text-sm text-gray-600" id="device-status">Tersambung ke: --</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div id="connection-indicator" class="w-3 h-3 rounded-full status-disconnected"></div>
+                        <button id="connect-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full font-semibold transition-colors">
+                            Connect
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Data Real-time -->
+            <div class="measurement-card rounded-3xl p-6 shadow-xl">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">📡 Data Real-time</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gradient-to-r from-purple-100 to-purple-200 p-4 rounded-2xl">
+                        <div class="text-sm font-semibold text-purple-800">EMG</div>
+                        <div class="text-2xl font-bold text-purple-600" id="emg-value">--</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-orange-100 to-orange-200 p-4 rounded-2xl">
+                        <div class="text-sm font-semibold text-orange-800">IMU (x,y,z)</div>
+                        <div class="text-lg font-bold text-orange-600">
+                            <span id="imu-x">--</span> 
+                            <span id="imu-y">--</span> 
+                            <span id="imu-z">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafik EMG -->
+            <div class="measurement-card rounded-3xl p-6 shadow-xl">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">📈 Grafik EMG</h2>
+                <div id="emg-chart" class="w-full h-64 bg-gray-50 rounded-xl flex items-center justify-center">
+                    <p class="text-gray-500">Loading EMG Chart...</p>
+                </div>
+            </div>
+
+            <!-- Grafik IMU -->
+            <div class="measurement-card rounded-3xl p-6 shadow-xl">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">📊 Grafik IMU</h2>
+                <div id="imu-chart" class="w-full h-64 bg-gray-50 rounded-xl overflow-hidden">
+                    <p class="text-gray-500">Loading IMU Chart...</p>
+                </div>
+                <div id="imu-legend" class="flex justify-center mt-2 space-x-4 text-sm">
+                    <div class="flex items-center"><div class="w-3 h-3 bg-red-500 rounded mr-1"></div>X</div>
+                    <div class="flex items-center"><div class="w-3 h-3 bg-green-500 rounded mr-1"></div>Y</div>
+                    <div class="flex items-center"><div class="w-3 h-3 bg-blue-500 rounded mr-1"></div>Z</div>
+                </div>
+            </div>
+
+            <!-- Footer Rekaman -->
+            <div class="measurement-card rounded-3xl p-6 shadow-xl text-center">
+                <p class="text-gray-600 mb-4">Tekan untuk memulai perekaman</p>
+                <button id="record-btn" class="record-button w-16 h-16 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center mx-auto transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="8"/>
+                    </svg>
+                </button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm border-t border-gray-200 p-3 z-50">
+        <div class="flex justify-around items-center max-w-lg mx-auto">
+            <a href="../../index.html" data-page="home" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                </svg>
+                Dashboard
+            </a>
+            <a href="workout.html" data-page="workout" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M17.5 4.5c-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-1.45-1.1-3.55-1.5-5.5-1.5z" />
+                </svg>
+                Workout
+            </a>
+            <a href="history.html" data-page="history" class="nav-button active flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M9 19c-5 0-8-3-8-8s3-8 8-8 8 3 8 8-3 8-8 8z" />
+                    <path d="M9 9l3 3" />
+                </svg>
+                History
+            </a>
+            <a href="ai-trainer.html" data-page="chat" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                AI Coach
+            </a>
+            <a href="profil.html" data-page="profile" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+                Profil
+            </a>
+        </div>
+    </div>
+
+    <script type="module">
+        // State management
+        let isConnected = false;
+        let isRecording = false;
+        let emgData = [];
+        let imuData = [];
+        let emgChart = null;
+        let imuChart = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            initializePage();
+            setupEventListeners();
+            startDataSimulation();
+        });
+
+        function initializePage() {
+            // Set current date and time
+            const now = new Date();
+            const dateTimeString = now.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('measurement-datetime').textContent = dateTimeString;
+
+            // Set initial dummy values
+            document.getElementById('emg-value').textContent = '0.125';
+            document.getElementById('imu-x').textContent = '0.34';
+            document.getElementById('imu-y').textContent = '-0.12';
+            document.getElementById('imu-z').textContent = '0.89';
+
+            // Initialize charts
+            initializeCharts();
+        }
+
+        function setupEventListeners() {
+            // Connect button
+            document.getElementById('connect-btn').addEventListener('click', toggleConnection);
+            
+            // Record button
+            document.getElementById('record-btn').addEventListener('click', toggleRecording);
+        }
+
+        function toggleConnection() {
+            const connectBtn = document.getElementById('connect-btn');
+            const deviceStatus = document.getElementById('device-status');
+            const indicator = document.getElementById('connection-indicator');
+
+            if (!isConnected) {
+                // Simulate connection
+                isConnected = true;
+                connectBtn.textContent = 'Disconnect';
+                connectBtn.className = 'bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-full font-semibold transition-colors';
+                deviceStatus.textContent = 'Tersambung ke: MuscleTech Sensor v2.1';
+                indicator.className = 'w-3 h-3 rounded-full status-connected';
+                
+                showNotification('✅ Perangkat berhasil terhubung!', 'success');
+            } else {
+                // Disconnect
+                isConnected = false;
+                connectBtn.textContent = 'Connect';
+                connectBtn.className = 'bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full font-semibold transition-colors';
+                deviceStatus.textContent = 'Tersambung ke: --';
+                indicator.className = 'w-3 h-3 rounded-full status-disconnected';
+                
+                showNotification('⚠️ Perangkat terputus', 'warning');
+            }
+        }
+
+        function toggleRecording() {
+            if (!isConnected) {
+                showNotification('❌ Hubungkan perangkat terlebih dahulu!', 'error');
+                return;
+            }
+
+            const recordBtn = document.getElementById('record-btn');
+            
+            if (!isRecording) {
+                // Start recording
+                isRecording = true;
+                recordBtn.className = 'record-button w-16 h-16 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center mx-auto transition-colors';
+                recordBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                `;
+                showNotification('🔴 Perekaman dimulai...', 'info');
+            } else {
+                // Stop recording
+                isRecording = false;
+                recordBtn.className = 'record-button w-16 h-16 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center mx-auto transition-colors';
+                recordBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="8"/>
+                    </svg>
+                `;
+                showNotification('⏹️ Perekaman dihentikan', 'info');
+            }
+        }
+
+        function initializeCharts() {
+            // Initialize with simple dummy data (much lighter)
+            emgData = Array(20).fill().map((_, i) => ({ 
+                time: i, 
+                value: Math.sin(i * 0.3) * 0.5 
+            }));
+            imuData = Array(20).fill().map((_, i) => ({ 
+                time: i, 
+                x: Math.sin(i * 0.2) * 0.4,
+                y: Math.cos(i * 0.25) * 0.3,
+                z: Math.sin(i * 0.15) * 0.2
+            }));
+            
+            renderCharts();
+        }
+
+        function renderCharts() {
+            // EMG Chart using simple canvas drawing
+            renderEMGChart();
+            renderIMUChart();
+        }
+
+        function renderEMGChart() {
+            const container = document.getElementById('emg-chart');
+            container.innerHTML = `
+                <canvas id="emg-canvas" width="300" height="150" class="w-full h-full"></canvas>
+            `;
+            
+            const canvas = document.getElementById('emg-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw simple grid (fewer lines for performance)
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const x = (canvas.width / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i <= 3; i++) {
+                const y = (canvas.height / 3) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Draw EMG line (simplified)
+            if (emgData.length > 1) {
+                ctx.strokeStyle = '#8b5cf6';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                
+                emgData.forEach((point, index) => {
+                    const x = (canvas.width / (emgData.length - 1)) * index;
+                    const y = canvas.height / 2 - (point.value * canvas.height / 4);
+                    
+                    if (index === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+                
+                ctx.stroke();
+            }
+        }
+
+        function renderIMUChart() {
+            const container = document.getElementById('imu-chart');
+            container.innerHTML = `
+                <canvas id="imu-canvas" width="300" height="150" class="w-full h-full"></canvas>
+            `;
+
+            const canvas = document.getElementById('imu-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw simple grid (fewer lines)
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const x = (canvas.width / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i <= 3; i++) {
+                const y = (canvas.height / 3) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Draw IMU lines (simplified)
+            const colors = { x: '#ef4444', y: '#22c55e', z: '#3b82f6' };
+            
+            ['x', 'y', 'z'].forEach(axis => {
+                if (imuData.length > 1) {
+                    ctx.strokeStyle = colors[axis];
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    
+                    imuData.forEach((point, index) => {
+                        const x = (canvas.width / (imuData.length - 1)) * index;
+                        const y = canvas.height / 2 - (point[axis] * canvas.height / 4);
+                        
+                        if (index === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    });
+                    
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function startDataSimulation() {
+            // Generate static dummy data once
+            generateDummyData();
+            
+            // Only update when connected, and less frequently
+            setInterval(() => {
+                if (isConnected && isRecording) {
+                    // Slow update only when recording
+                    updateDummyValues();
+                    renderCharts();
+                } else if (!isConnected) {
+                    // Show placeholder values when disconnected
+                    document.getElementById('emg-value').textContent = '--';
+                    document.getElementById('imu-x').textContent = '--';
+                    document.getElementById('imu-y').textContent = '--';
+                    document.getElementById('imu-z').textContent = '--';
+                }
+            }, 1000); // Update every 1 second (much slower)
+        }
+
+        function generateDummyData() {
+            // Generate lightweight static dummy data
+            emgData = [];
+            imuData = [];
+            
+            for (let i = 0; i < 30; i++) {
+                // Simple sine wave pattern for EMG
+                const emgValue = Math.sin(i * 0.2) * 0.4 + Math.sin(i * 0.1) * 0.2;
+                emgData.push({ time: i, value: emgValue });
+                
+                // Simple patterns for IMU
+                const imuX = Math.sin(i * 0.15) * 0.6;
+                const imuY = Math.cos(i * 0.12) * 0.5;
+                const imuZ = Math.sin(i * 0.18) * 0.3;
+                imuData.push({ time: i, x: imuX, y: imuY, z: imuZ });
+            }
+        }
+
+        function updateDummyValues() {
+            // Simple static values that change slowly
+            const time = Date.now() / 5000; // Very slow change
+            
+            const emgValue = Math.sin(time) * 0.3 + 0.1;
+            const imuX = Math.sin(time * 0.8) * 0.5;
+            const imuY = Math.cos(time * 0.6) * 0.4;
+            const imuZ = Math.sin(time * 1.2) * 0.3;
+            
+            // Update real-time values
+            document.getElementById('emg-value').textContent = emgValue.toFixed(3);
+            document.getElementById('imu-x').textContent = imuX.toFixed(2);
+            document.getElementById('imu-y').textContent = imuY.toFixed(2);
+            document.getElementById('imu-z').textContent = imuZ.toFixed(2);
+            
+            // Shift data arrays slowly
+            emgData.shift();
+            emgData.push({ time: Date.now(), value: emgValue });
+            
+            imuData.shift();
+            imuData.push({ time: Date.now(), x: imuX, y: imuY, z: imuZ });
+        }
+
+        function showNotification(message, type) {
+            // Simple notification system
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg text-white max-w-sm ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                type === 'warning' ? 'bg-yellow-500' :
+                'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

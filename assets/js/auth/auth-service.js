@@ -1,15 +1,16 @@
-import { 
+import {
     getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    GoogleAuthProvider, 
+    GoogleAuthProvider,
     signInWithPopup,
     signInWithRedirect,
     getRedirectResult,
-    signOut, 
+    signOut,
     onAuthStateChanged,
     setPersistence,
-    browserSessionPersistence
+    browserLocalPersistence,
+    browserPopupRedirectResolver
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { app, auth } from "../../../config/firebase-init.js";
@@ -91,7 +92,7 @@ export class AuthService {
                 console.log('Redirect login successful:', result.user);
                 showNotification('✅ Login Google berhasil!', 'success');
                 setTimeout(() => {
-                    window.location.href = '../../index.html';
+                    window.location.href = '../index.html';
                 }, 1000);
             }
         } catch (error) {
@@ -108,7 +109,7 @@ export class AuthService {
     async register(userData) {
         const { email, password, firstName, lastName, profession, institution } = userData;
         try {
-            await setPersistence(this.auth, browserSessionPersistence);
+            await setPersistence(this.auth, browserLocalPersistence);
             const userCredential = await createUserWithEmailAndPassword(this.auth, email, password);
             const user = userCredential.user;
 
@@ -147,8 +148,8 @@ export class AuthService {
       try {
         console.log("Firebase project ID:", this.auth.app.options.projectId);
         console.log("Login email:", email);
-    
-        await setPersistence(this.auth, browserSessionPersistence);
+
+        await setPersistence(this.auth, browserLocalPersistence);
         const userCredential = await signInWithEmailAndPassword(this.auth, email, password);
         const user = userCredential.user;
     
@@ -165,7 +166,7 @@ export class AuthService {
         }
 
         showNotification("✅ Login berhasil! Selamat datang 👋", "success");
-        setTimeout(() => window.location.href = "../../index.html", 1000);
+        setTimeout(() => window.location.href = "../index.html", 1000);
     
         return user;
       } catch (error) {
@@ -184,32 +185,47 @@ export class AuthService {
     
     async loginWithGoogle() {
         try {
-            await setPersistence(this.auth, browserSessionPersistence);
+            console.log('Starting Google login...');
             
+            // Try popup first, fallback to redirect if popup fails
             let result;
             try {
-                // Try popup first
                 result = await signInWithPopup(this.auth, this.provider);
             } catch (popupError) {
-                console.log('Popup blocked or failed, trying redirect...', popupError);
-                
-                // If popup fails, use redirect
-                if (popupError.code === 'auth/popup-blocked' || 
-                    popupError.code === 'auth/popup-closed-by-user' ||
-                    popupError.code === 'auth/internal-error') {
-                    
-                    showNotification('Popup diblokir, menggunakan redirect...', 'info');
-                    await signInWithRedirect(this.auth, this.provider);
-                    return; // Exit here, redirect will handle the rest
-                }
-                throw popupError; // Re-throw if it's a different error
+                console.log('Popup failed, trying redirect:', popupError);
+                // If popup fails (blocked, etc.), use redirect
+                await signInWithRedirect(this.auth, this.provider);
+                return; // Redirect will handle the rest
             }
             
             const user = result.user;
+            console.log('Google login successful:', user.email);
 
-            // Check if user exists in Firestore
+            // Check if user exists in Firestore with offline handling
             const userDocRef = doc(db, "users", user.uid);
-            const userDoc = await getDoc(userDocRef);
+            let userDoc;
+            
+            try {
+                userDoc = await getDoc(userDocRef);
+            } catch (firestoreError) {
+                console.warn('Firestore offline, proceeding with auth only:', firestoreError);
+                // If Firestore is offline, proceed with authentication but skip document operations
+                this.currentUser = {
+                    uid: user.uid,
+                    email: user.email,
+                    displayName: user.displayName,
+                    photoURL: user.photoURL,
+                    role: this.isAdminEmail(user.email) ? 'admin' : 'user'
+                };
+                this.isAuthenticated = true;
+                
+                showNotification('✅ Login Google berhasil! (Mode offline)', 'success');
+                setTimeout(() => {
+                    window.location.href = '../index.html';
+                }, 1000);
+                
+                return { user: this.currentUser };
+            }
 
             let userRole = 'user';
 
@@ -217,42 +233,53 @@ export class AuthService {
                 // New user, create a document in Firestore
                 const [firstName, ...lastName] = user.displayName.split(' ');
                 const now = new Date();
-                await setDoc(userDocRef, {
-                    firstName: firstName || '',
-                    lastName: lastName.join(' ') || '',
-                    email: user.email,
-                    photoURL: user.photoURL,
-                    profession: '', // Not available from Google Sign-In
-                    institution: '', // Not available from Google Sign-In
-                    role: 'user',
-                    firstLoginDate: now.toISOString(),
-                    createdAt: serverTimestamp(),
-                    stats: {
-                        forumPosts: 0,
-                        quizCompleted: 0,
-                        activeDays: 0
-                    }
-                });
+                
+                try {
+                    await setDoc(userDocRef, {
+                        firstName: firstName || '',
+                        lastName: lastName.join(' ') || '',
+                        email: user.email,
+                        photoURL: user.photoURL,
+                        profession: '', // Not available from Google Sign-In
+                        institution: '', // Not available from Google Sign-In
+                        role: 'user',
+                        firstLoginDate: now.toISOString(),
+                        createdAt: serverTimestamp(),
+                        stats: {
+                            workoutSessions: 0,
+                            totalExercises: 0,
+                            activeDays: 0
+                        }
+                    });
+                } catch (writeError) {
+                    console.warn('Failed to create user document (offline):', writeError);
+                    // Continue with login even if document creation fails
+                }
             } else {
                 // Existing user, get their role and update first login date if missing
                 const userData = userDoc.data();
                 userRole = userData.role || 'user';
 
-                if (!userData.firstLoginDate) {
-                    await updateDoc(userDocRef, {
-                        firstLoginDate: new Date().toISOString()
-                    });
-                }
+                try {
+                    if (!userData.firstLoginDate) {
+                        await updateDoc(userDocRef, {
+                            firstLoginDate: new Date().toISOString()
+                        });
+                    }
 
-                // Initialize stats if missing
-                if (!userData.stats) {
-                    await updateDoc(userDocRef, {
-                        stats: {
-                            forumPosts: 0,
-                            quizCompleted: 0,
-                            activeDays: 0
-                        }
-                    });
+                    // Initialize stats if missing
+                    if (!userData.stats) {
+                        await updateDoc(userDocRef, {
+                            stats: {
+                                workoutSessions: 0,
+                                totalExercises: 0,
+                                activeDays: 0
+                            }
+                        });
+                    }
+                } catch (updateError) {
+                    console.warn('Failed to update user document (offline):', updateError);
+                    // Continue with login even if update fails
                 }
             }
 
@@ -264,10 +291,35 @@ export class AuthService {
                 role: this.isAdminEmail(user.email) ? 'admin' : userRole
             };
             this.isAuthenticated = true;
+            
+            showNotification('✅ Login Google berhasil!', 'success');
+            setTimeout(() => {
+                window.location.href = '../index.html';
+            }, 1000);
+
             return { user: this.currentUser };
         } catch (error) {
             console.error("Google login error:", error);
-            throw new Error(this.getFriendlyErrorMessage(error));
+            
+            // Handle specific Google login errors
+            let friendlyMessage = 'Terjadi kesalahan saat login dengan Google.';
+            
+            if (error.code === 'auth/popup-closed-by-user') {
+                friendlyMessage = 'Login dibatalkan. Silakan coba lagi.';
+            } else if (error.code === 'auth/popup-blocked') {
+                friendlyMessage = 'Popup diblokir browser. Silakan izinkan popup atau gunakan redirect.';
+            } else if (error.code === 'auth/cancelled-popup-request') {
+                friendlyMessage = 'Request popup dibatalkan. Silakan coba lagi.';
+            } else if (error.code === 'auth/unauthorized-domain') {
+                friendlyMessage = 'Domain tidak diizinkan. Hubungi administrator.';
+            } else if (error.code === 'auth/operation-not-allowed') {
+                friendlyMessage = 'Login Google tidak diaktifkan. Hubungi administrator.';
+            } else if (error.message) {
+                friendlyMessage = error.message;
+            }
+            
+            showNotification(`❌ ${friendlyMessage}`, 'error');
+            throw new Error(friendlyMessage);
         }
     }
 

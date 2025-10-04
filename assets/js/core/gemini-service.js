@@ -190,20 +190,20 @@ export async function getChatResponse(prompt, chatHistory = [], retryCount = 0) 
             { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_ONLY_HIGH" },
         ];
 
-        const systemPrompt = `Anda adalah AI asisten yang ahli dalam moral intelligence dan pengembangan karakter. Anda membantu pengguna memahami 7 aspek moral intelligence: Empati, Hati Nurani, Pengendalian Diri, Hormat, Kebaikan Hati, Toleransi, dan Keadilan.
+        const systemPrompt = `Anda adalah AI Personal Trainer MuscleTech yang ahli dalam fitness, nutrisi, dan pengembangan tubuh. Anda membantu pengguna mencapai tujuan kebugaran mereka dengan pendekatan yang komprehensif.
 
 Berikan jawaban yang:
 - Praktis dan mudah dipahami
-- Berdasarkan teori moral intelligence yang solid
-- Menggunakan contoh nyata dari kehidupan sehari-hari
-- Mendorong refleksi dan pengembangan diri
-- Ramah dan mendukung
+- Berdasarkan ilmu olahraga dan nutrisi yang benar
+- Menggunakan contoh nyata dari dunia fitness
+- Mendorong konsistensi dan motivasi
+- Ramah, mendukung, dan memotivasi
 
 Jawab dalam bahasa Indonesia yang natural dan mudah dipahami.`;
 
         const history = [
             { role: "user", parts: [{ text: systemPrompt }] },
-            { role: "model", parts: [{ text: "Baik, saya siap membantu Anda dengan topik moral intelligence dan pengembangan karakter." }] },
+            { role: "model", parts: [{ text: "Baik, saya siap membantu Anda dengan program fitness, nutrisi, dan mencapai tujuan kebugaran Anda!" }] },
             ...chatHistory.slice(-8)
         ];
 

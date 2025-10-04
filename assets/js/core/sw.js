@@ -18,7 +18,7 @@ const OFFLINE_FALLBACK = `
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Offline - Moral Intelligence</title>
+    <title>Offline - MYOSIQ</title>
     <style>
         body {
             font-family: system-ui, -apple-system, sans-serif;

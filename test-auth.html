@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Auth - MuscleTech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="assets/js/auth/auth-guard.js"></script>
+</head>
+<body class="min-h-screen bg-gray-100 p-8">
+    <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-6">
+        <h1 class="text-2xl font-bold text-center mb-6">🔐 Auth Test Page</h1>
+        
+        <div id="auth-status" class="mb-4 p-4 rounded-lg">
+            <p class="text-center">Loading authentication status...</p>
+        </div>
+        
+        <div id="user-info" class="hidden mb-4 p-4 bg-green-50 rounded-lg">
+            <h3 class="font-semibold text-green-800">User Information:</h3>
+            <p id="user-email" class="text-sm text-green-600"></p>
+            <p id="user-name" class="text-sm text-green-600"></p>
+        </div>
+        
+        <div class="space-y-3">
+            <button id="test-logout" class="hidden w-full bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg transition-colors">
+                Test Logout
+            </button>
+            
+            <a href="auth/login.html" class="block w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg text-center transition-colors">
+                Go to Login
+            </a>
+            
+            <a href="pages/features/profil.html" class="block w-full bg-teal-500 hover:bg-teal-600 text-white py-2 px-4 rounded-lg text-center transition-colors">
+                Go to Profile
+            </a>
+        </div>
+    </div>
+
+    <script type="module">
+        import authManager from './assets/js/auth/auth-manager.js';
+
+        const authStatus = document.getElementById('auth-status');
+        const userInfo = document.getElementById('user-info');
+        const userEmail = document.getElementById('user-email');
+        const userName = document.getElementById('user-name');
+        const testLogout = document.getElementById('test-logout');
+
+        // Wait for auth and set up listener
+        authManager.waitForAuth().then(() => {
+            console.log('Auth test page: Auth initialized');
+            
+            authManager.onAuthStateChange((user) => {
+                console.log('Auth test page: User state changed', !!user);
+                
+                if (user) {
+                    authStatus.className = 'mb-4 p-4 rounded-lg bg-green-100 border border-green-300';
+                    authStatus.innerHTML = '<p class="text-center text-green-800 font-semibold">✅ User is authenticated</p>';
+                    
+                    userInfo.classList.remove('hidden');
+                    userEmail.textContent = `Email: ${user.email}`;
+                    userName.textContent = `Name: ${user.displayName || 'Not set'}`;
+                    
+                    testLogout.classList.remove('hidden');
+                } else {
+                    authStatus.className = 'mb-4 p-4 rounded-lg bg-red-100 border border-red-300';
+                    authStatus.innerHTML = '<p class="text-center text-red-800 font-semibold">❌ User is not authenticated</p>';
+                    
+                    userInfo.classList.add('hidden');
+                    testLogout.classList.add('hidden');
+                }
+            });
+        });
+
+        // Test logout functionality
+        testLogout.addEventListener('click', async () => {
+            if (confirm('Test logout functionality?')) {
+                try {
+                    await authManager.logout();
+                } catch (error) {
+                    console.error('Test logout error:', error);
+                    alert('Logout test failed: ' + error.message);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

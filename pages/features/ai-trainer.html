@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Personal Trainer - MYOSIQ</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .nav-button.active { color: #f97316; }
+        
+        .chat-bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            word-wrap: break-word;
+            display: inline-block;
+        }
+        
+        .chat-bubble.user {
+            background: #00BFA5;
+            color: white;
+            border-bottom-right-radius: 4px;
+            margin-left: auto;
+            max-width: 80%;
+            width: fit-content;
+        }
+        
+        .chat-bubble.ai {
+            background: #ffffff;
+            color: #1f2937;
+            border-bottom-left-radius: 4px;
+            margin-right: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid #f3f4f6;
+            max-width: 85%;
+            width: 100%;
+        }
+        
+        .user-message-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+        
+        .ai-message-container {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #00BFA5;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        .quick-action {
+            transition: all 0.2s ease;
+        }
+        
+        .quick-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .typing-indicator-enhanced {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        
+        .typing-dot-enhanced {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00BFA5;
+            animation: typingEnhanced 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot-enhanced:nth-child(1) { animation-delay: 0s; }
+        .typing-dot-enhanced:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot-enhanced:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingEnhanced {
+            0%, 60%, 100% { 
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            30% { 
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+    </style>
+    <script type="module" src="../../assets/js/auth/auth-guard.js"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-teal-50 via-cyan-50 to-blue-50">
+
+    <div id="app-container" class="flex flex-col h-screen bg-gray-50">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-teal-500 to-teal-600 text-white p-4 shadow-lg flex-shrink-0" style="background: linear-gradient(to right, #00BFA5, #00ACC1);">
+            <div class="flex items-center space-x-3">
+                <a href="../../index.html" class="p-2 hover:bg-white/20 rounded-full transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M15 19l-7-7 7-7" />
+                    </svg>
+                </a>
+                <div>
+                    <h1 class="text-xl font-bold">🤖 AI Personal Trainer</h1>
+                    <p class="text-teal-100 text-xs">Your fitness companion</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white border-b border-gray-200 p-4 flex-shrink-0">
+            <div class="flex gap-2 overflow-x-auto pb-2">
+                <button class="quick-action bg-teal-100 text-teal-700 px-3 py-2 rounded-full text-xs font-medium whitespace-nowrap" 
+                        onclick="sendQuickMessage('Buatkan program latihan untuk pemula')">
+                    💪 Program Latihan
+                </button>
+                <button class="quick-action bg-blue-100 text-blue-700 px-3 py-2 rounded-full text-xs font-medium whitespace-nowrap"
+                        onclick="sendQuickMessage('Berikan tips nutrisi untuk gain muscle')">
+                    🥗 Tips Nutrisi
+                </button>
+                <button class="quick-action bg-green-100 text-green-700 px-3 py-2 rounded-full text-xs font-medium whitespace-nowrap"
+                        onclick="sendQuickMessage('Bagaimana cara recovery yang baik setelah latihan?')">
+                    😴 Recovery Tips
+                </button>
+                <button class="quick-action bg-purple-100 text-purple-700 px-3 py-2 rounded-full text-xs font-medium whitespace-nowrap"
+                        onclick="sendQuickMessage('Motivasi saya untuk tetap konsisten latihan')">
+                    🔥 Motivasi
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 pb-32">
+            <!-- Welcome message -->
+            <div class="chat-bubble ai">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-6 h-6 bg-teal-100 rounded-full flex items-center justify-center">
+                        <span class="text-teal-600 text-xs">🤖</span>
+                    </div>
+                    <span class="font-semibold text-sm">AI Trainer</span>
+                </div>
+                <p class="text-sm">Halo! Saya AI Personal Trainer Anda. Saya siap membantu dengan:</p>
+                <ul class="text-sm mt-2 space-y-1">
+                    <li>• Program latihan yang disesuaikan</li>
+                    <li>• Tips nutrisi dan diet</li>
+                    <li>• Saran recovery dan istirahat</li>
+                    <li>• Motivasi dan konsistensi</li>
+                    <li>• Analisis progress Anda</li>
+                </ul>
+                <p class="text-sm mt-2">Apa yang ingin Anda tanyakan hari ini?</p>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div id="typing-indicator" class="px-4 hidden">
+            <div class="chat-bubble ai">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 bg-teal-100 rounded-full flex items-center justify-center">
+                        <span class="text-teal-600 text-xs">🤖</span>
+                    </div>
+                    <span class="font-semibold text-sm">AI Trainer</span>
+                </div>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="fixed bottom-16 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3 z-40 shadow-lg">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex items-end gap-3">
+                    <div class="flex-1">
+                        <div class="relative">
+                            <textarea 
+                                id="message-input" 
+                                placeholder="Tanyakan tentang fitness, nutrisi, atau motivasi..."
+                                class="w-full px-4 py-3 pb-6 border-2 border-gray-200 rounded-2xl resize-none focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white text-sm leading-5 min-h-[52px] max-h-[120px] transition-all duration-200"
+                                rows="1"
+                                maxlength="500"></textarea>
+                            <div class="absolute bottom-2 right-3 text-xs text-gray-400 pointer-events-none">
+                                <span id="char-count">0</span>/500
+                            </div>
+                        </div>
+                    </div>
+                    <button 
+                        id="send-button" 
+                        class="bg-teal-500 hover:bg-teal-600 disabled:bg-gray-300 text-white w-12 h-12 rounded-2xl transition-all duration-200 flex items-center justify-center shadow-md hover:shadow-lg disabled:cursor-not-allowed disabled:shadow-none flex-shrink-0"
+                        disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm border-t border-gray-200 p-3 z-50">
+        <div class="flex justify-around items-center max-w-lg mx-auto">
+            <a href="../../index.html" data-page="home" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                </svg>
+                Dashboard
+            </a>
+            <a href="workout.html" data-page="workout" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M17.5 4.5c-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-1.45-1.1-3.55-1.5-5.5-1.5z" />
+                </svg>
+                Workout
+            </a>
+            <a href="history.html" data-page="history" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M9 19c-5 0-8-3-8-8s3-8 8-8 8 3 8 8-3 8-8 8z" />
+                    <path d="M9 9l3 3" />
+                </svg>
+                History
+            </a>
+            <a href="ai-trainer.html" data-page="chat" class="nav-button active flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                AI Coach
+            </a>
+            <a href="profil.html" data-page="profile" class="nav-button flex flex-col items-center text-gray-500 text-xs font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+                Profil
+            </a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from '../../config/firebase-init.js';
+        import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        import { collection, addDoc, query, where, orderBy, limit, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+        import { getChatResponse } from '../../assets/js/core/gemini-service.js';
+
+        // DOM elements
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const chatMessages = document.getElementById('chat-messages');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const charCount = document.getElementById('char-count');
+
+        let currentUser = null;
+        let userWorkoutData = null;
+
+        // Initialize
+        document.addEventListener('user-state-changed', async (event) => {
+            const { user } = event.detail;
+            if (user) {
+                currentUser = user;
+                console.log('User authenticated:', user.uid);
+                await loadUserWorkoutData(user.uid);
+                loadChatHistory(user.uid);
+            } else {
+                currentUser = null;
+                console.log('User not authenticated');
+            }
+        });
+
+        // Fallback initialization - allow app to work even without auth
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('AI Trainer page loaded');
+            
+            // Set a timeout to check if user is still null after 3 seconds
+            setTimeout(() => {
+                if (!currentUser) {
+                    console.log('No user authentication detected, app will work in guest mode');
+                    // App can still function for AI chat without saving to Firestore
+                }
+            }, 3000);
+        });
+
+        // Event listeners
+        messageInput.addEventListener('input', handleInputChange);
+        messageInput.addEventListener('keydown', handleKeyDown);
+        sendButton.addEventListener('click', sendMessage);
+
+        // Auto-resize textarea
+        messageInput.addEventListener('input', function() {
+            this.style.height = '52px'; // Reset to min height
+            const newHeight = Math.min(this.scrollHeight, 120);
+            this.style.height = newHeight + 'px';
+        });
+
+        function handleInputChange() {
+            const text = messageInput.value.trim();
+            const length = messageInput.value.length;
+            
+            charCount.textContent = length;
+            
+            // Enable/disable send button based on content and length
+            const shouldDisable = text.length === 0 || length > 500;
+            sendButton.disabled = shouldDisable;
+            
+            // Visual feedback
+            if (length > 500) {
+                charCount.classList.add('text-red-500');
+                charCount.classList.remove('text-gray-400');
+            } else {
+                charCount.classList.remove('text-red-500');
+                charCount.classList.add('text-gray-400');
+            }
+            
+            console.log('Input changed - text length:', text.length, 'total length:', length, 'button disabled:', shouldDisable);
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!sendButton.disabled) {
+                    sendMessage();
+                }
+            }
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            
+            // Enhanced validation
+            if (!message) {
+                console.log('No message to send');
+                return;
+            }
+            
+            if (message.length > 500) {
+                alert('Pesan terlalu panjang. Maksimal 500 karakter.');
+                return;
+            }
+
+            // Check if user is authenticated - if not, still allow sending but don't save to Firestore
+            if (!currentUser) {
+                console.log('User not authenticated, proceeding without saving to Firestore');
+            }
+
+            // Disable send button to prevent double sending
+            sendButton.disabled = true;
+            sendButton.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>';
+
+            // Add user message to chat
+            addMessageToChat(message, 'user');
+            
+            // Clear input
+            messageInput.value = '';
+            messageInput.style.height = '52px';
+            handleInputChange();
+
+            // Show enhanced typing indicator
+            showEnhancedTypingIndicator();
+
+            try {
+                // Get AI response
+                const aiResponse = await getAIResponse(message);
+                
+                // Hide typing indicator
+                hideEnhancedTypingIndicator();
+                
+                // Add AI response instantly with autoscroll
+                addMessageToChatWithAutoscroll(aiResponse, 'ai');
+
+                // Save conversation to Firestore only if user is authenticated
+                if (currentUser) {
+                    try {
+                        await saveChatMessage(message, aiResponse);
+                    } catch (saveError) {
+                        console.error('Error saving chat message:', saveError);
+                        // Don't show error to user as the chat still works
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error getting AI response:', error);
+                hideEnhancedTypingIndicator();
+                
+                // More specific error messages
+                let errorMessage = 'Maaf, terjadi kesalahan saat menghubungi AI trainer.';
+                if (error.message.includes('API key')) {
+                    errorMessage = 'Terjadi masalah dengan konfigurasi API. Silakan hubungi administrator.';
+                } else if (error.message.includes('network') || error.message.includes('fetch')) {
+                    errorMessage = 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+                }
+                
+                addMessageToChat(errorMessage + ' Silakan coba lagi.', 'ai');
+            } finally {
+                // Re-enable send button
+                sendButton.disabled = false;
+                sendButton.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>';
+            }
+        }
+
+        function addMessageToChat(message, sender) {
+            const containerDiv = document.createElement('div');
+            containerDiv.className = sender === 'user' ? 'user-message-container' : 'ai-message-container';
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-bubble ${sender}`;
+            
+            if (sender === 'ai') {
+                messageDiv.innerHTML = `
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-6 h-6 bg-teal-100 rounded-full flex items-center justify-center">
+                            <span class="text-teal-600 text-xs">🤖</span>
+                        </div>
+                        <span class="font-semibold text-sm">AI Trainer</span>
+                    </div>
+                    <div class="text-sm">${formatMessage(message)}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="text-sm">${formatMessage(message)}</div>
+                `;
+            }
+
+            containerDiv.appendChild(messageDiv);
+            chatMessages.appendChild(containerDiv);
+            scrollToBottom();
+        }
+
+        function formatMessage(message) {
+            // Simple formatting for AI responses
+            return message
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function showTypingIndicator() {
+            typingIndicator.classList.remove('hidden');
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.classList.add('hidden');
+        }
+
+        function scrollToBottom() {
+            // Use smooth scroll for better UX
+            smoothScrollToBottom();
+        }
+
+        // Enhanced loading functions
+        function showEnhancedTypingIndicator() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'ai-loading-indicator';
+            loadingDiv.className = 'chat-bubble ai';
+            loadingDiv.innerHTML = `
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-6 h-6 bg-teal-100 rounded-full flex items-center justify-center">
+                        <span class="text-teal-600 text-xs">🤖</span>
+                    </div>
+                    <span class="font-semibold text-sm">AI Trainer</span>
+                    <div class="flex items-center gap-1 ml-2">
+                        <div class="w-1 h-1 bg-teal-500 rounded-full animate-pulse"></div>
+                        <div class="w-1 h-1 bg-teal-500 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                        <div class="w-1 h-1 bg-teal-500 rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="typing-indicator-enhanced">
+                        <div class="typing-dot-enhanced"></div>
+                        <div class="typing-dot-enhanced"></div>
+                        <div class="typing-dot-enhanced"></div>
+                    </div>
+                    <span class="text-sm text-gray-600 animate-pulse">Sedang berpikir...</span>
+                </div>
+            `;
+            
+            chatMessages.appendChild(loadingDiv);
+            scrollToBottom();
+        }
+
+        function hideEnhancedTypingIndicator() {
+            const loadingDiv = document.getElementById('ai-loading-indicator');
+            if (loadingDiv) {
+                loadingDiv.remove();
+            }
+        }
+
+        async function addMessageToChatWithAnimation(message, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-bubble ${sender} opacity-0 transform translate-y-4`;
+            
+            if (sender === 'ai') {
+                messageDiv.innerHTML = `
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-6 h-6 bg-teal-100 rounded-full flex items-center justify-center">
+                            <span class="text-teal-600 text-xs">🤖</span>
+                        </div>
+                        <span class="font-semibold text-sm">AI Trainer</span>
+                    </div>
+                    <div class="text-sm" id="typing-text"></div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
+                            <span class="text-blue-600 text-xs">👤</span>
+                        </div>
+                        <span class="font-semibold text-sm">You</span>
+                    </div>
+                    <div class="text-sm">${formatMessage(message)}</div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // Animate message appearance
+            setTimeout(() => {
+                messageDiv.classList.remove('opacity-0', 'translate-y-4');
+                messageDiv.classList.add('transition-all', 'duration-300');
+            }, 50);
+            
+            // Type out AI message with animation
+            if (sender === 'ai') {
+                const textElement = messageDiv.querySelector('#typing-text');
+                await typeMessage(textElement, message);
+            }
+            
+            scrollToBottom();
+        }
+
+        function addMessageToChatWithAutoscroll(message, sender) {
+            const containerDiv = document.createElement('div');
+            containerDiv.className = sender === 'user' ? 'user-message-container' : 'ai-message-container';
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-bubble ${sender} opacity-0 transform translate-y-4`;
+            
+            if (sender === 'ai') {
+                messageDiv.innerHTML = `
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-6 h-6 bg-teal-100 rounded-full flex items-center justify-center">
+                            <span class="text-teal-600 text-xs">🤖</span>
+                        </div>
+                        <span class="font-semibold text-sm">AI Trainer</span>
+                    </div>
+                    <div class="text-sm">${formatMessage(message)}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="text-sm">${formatMessage(message)}</div>
+                `;
+            }
+            
+            containerDiv.appendChild(messageDiv);
+            chatMessages.appendChild(containerDiv);
+            
+            // Animate message appearance
+            setTimeout(() => {
+                messageDiv.classList.remove('opacity-0', 'translate-y-4');
+                messageDiv.classList.add('transition-all', 'duration-300');
+            }, 50);
+            
+            // Smooth autoscroll to bottom
+            smoothScrollToBottom();
+        }
+
+        function smoothScrollToBottom() {
+            // Smooth scroll animation
+            const startScrollTop = chatMessages.scrollTop;
+            const targetScrollTop = chatMessages.scrollHeight - chatMessages.clientHeight;
+            const distance = targetScrollTop - startScrollTop;
+            const duration = 800; // 800ms for smooth scroll
+            let startTime = null;
+
+            function animateScroll(currentTime) {
+                if (startTime === null) startTime = currentTime;
+                const timeElapsed = currentTime - startTime;
+                const progress = Math.min(timeElapsed / duration, 1);
+                
+                // Easing function for smooth animation
+                const easeInOutCubic = progress => {
+                    return progress < 0.5 
+                        ? 4 * progress * progress * progress 
+                        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+                };
+                
+                const easedProgress = easeInOutCubic(progress);
+                chatMessages.scrollTop = startScrollTop + (distance * easedProgress);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animateScroll);
+                }
+            }
+            
+            // Only scroll if there's content to scroll to
+            if (distance > 0) {
+                requestAnimationFrame(animateScroll);
+            }
+        }
+
+        async function getAIResponse(userMessage) {
+            console.log('Getting AI response for:', userMessage);
+
+            try {
+                // Use the proper gemini-service.js which handles CORS and API properly
+                const prompt = `Anda adalah AI Personal Trainer yang ahli dalam fitness, nutrisi, dan motivasi. Berikan respons dalam bahasa Indonesia yang ramah, memotivasi, dan berdasarkan ilmu olahraga yang benar.
+
+Pertanyaan: ${userMessage}
+
+Jawab dengan detail namun mudah dipahami:`;
+
+                const response = await getChatResponse(prompt);
+                console.log('AI Response received:', response);
+                return response;
+            } catch (error) {
+                console.error('Error getting AI response:', error);
+                throw error;
+            }
+        }
+
+        async function loadUserWorkoutData(userId) {
+            try {
+                const q = query(
+                    collection(db, 'workouts'),
+                    where('userId', '==', userId),
+                    orderBy('createdAt', 'desc'),
+                    limit(5)
+                );
+                
+                const querySnapshot = await getDocs(q);
+                userWorkoutData = querySnapshot.docs.map(doc => doc.data());
+            } catch (error) {
+                console.error('Error loading user workout data:', error);
+                userWorkoutData = null;
+            }
+        }
+
+        async function saveChatMessage(userMessage, aiResponse) {
+            if (!currentUser) return;
+
+            try {
+                await addDoc(collection(db, 'chat_history'), {
+                    userId: currentUser.uid,
+                    userMessage: userMessage,
+                    aiResponse: aiResponse,
+                    timestamp: serverTimestamp()
+                });
+            } catch (error) {
+                console.error('Error saving chat message:', error);
+            }
+        }
+
+        async function loadChatHistory(userId) {
+            try {
+                const q = query(
+                    collection(db, 'chat_history'),
+                    where('userId', '==', userId),
+                    orderBy('timestamp', 'desc'),
+                    limit(10)
+                );
+                
+                const querySnapshot = await getDocs(q);
+                const messages = querySnapshot.docs.reverse(); // Show oldest first
+                
+                messages.forEach(doc => {
+                    const data = doc.data();
+                    addMessageToChat(data.userMessage, 'user');
+                    addMessageToChat(data.aiResponse, 'ai');
+                });
+            } catch (error) {
+                console.error('Error loading chat history:', error);
+            }
+        }
+
+        // Quick message function
+        window.sendQuickMessage = function(message) {
+            messageInput.value = message;
+            handleInputChange();
+            sendMessage();
+        };
+
+        // Debug function to test messaging
+        window.debugAIChat = function() {
+            console.log('=== AI Chat Debug Info ===');
+            console.log('Current User:', currentUser);
+            console.log('Message Input Element:', messageInput);
+            console.log('Send Button Element:', sendButton);
+            console.log('Send Button Disabled:', sendButton.disabled);
+            console.log('Input Value:', messageInput.value);
+            console.log('Input Value Trimmed Length:', messageInput.value.trim().length);
+
+            // Test a simple message
+            console.log('Testing simple message...');
+            messageInput.value = 'Halo AI Trainer';
+            handleInputChange();
+            console.log('After setting test message - Button disabled:', sendButton.disabled);
+        };
+
+        // Make debug function available globally
+        console.log('AI Trainer loaded. Use debugAIChat() to test functionality.');
+        console.log('Current configuration:', {
+            hasCurrentUser: !!currentUser,
+            inputElement: !!messageInput,
+            sendButtonElement: !!sendButton
+        });
+    </script>
+</body>
+</html>
